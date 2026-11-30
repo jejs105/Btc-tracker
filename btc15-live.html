@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>BTC 15m Live Tracker</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#14161a;--mut:#6b7280;--bd:#e2e4e9;--up:#0a9f6e;--dn:#e0334c;--ac:#f7931a;--in:#f0f1f4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d12;--card:#141821;--tx:#eef0f4;--mut:#8b93a3;--bd:#252b38;--up:#27d29a;--dn:#ff5a70;--in:#0f131b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0d12;--card:#141821;--tx:#eef0f4;--mut:#8b93a3;--bd:#252b38;--up:#27d29a;--dn:#ff5a70;--in:#0f131b;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+h1{font-size:19px;margin:0}
+#st{font-size:13px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.lbl{color:var(--mut);font-size:13px}
+.big{font-size:54px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--ac);line-height:1.1}
+.px{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:7px;border-radius:4px;background:var(--in);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+label{display:block;color:var(--mut);font-size:13px;margin-bottom:3px}
+input{width:100%;box-sizing:border-box;padding:11px;font-size:17px;border-radius:12px;border:1px solid var(--bd);background:var(--in);color:var(--tx)}
+canvas{width:100%;height:170px;display:block;margin-top:6px}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{padding:12px;font-size:16px;font-weight:600;border-radius:12px;border:2px solid var(--bd);background:var(--in);color:var(--tx)}
+button.on.up{background:var(--up);border-color:var(--up);color:#fff}
+button.on.dn{background:var(--dn);border-color:var(--dn);color:#fff}
+.win{color:var(--up)}.lose{color:var(--dn)}
+.note{color:var(--mut);font-size:12.5px;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 0;font-variant-numeric:tabular-nums}td:last-child{text-align:right}
+h2{font-size:15px;margin:0 0 6px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>BTC 15-minute tracker</h1><span id="st">Connecting…</span></div>
+
+<div class="card">
+  <div class="lbl">Time left in this window</div>
+  <div class="big" id="clock">--:--</div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="lbl">BTC now (average of exchanges)</div>
+  <div class="px" id="now">--</div>
+  <div class="g">
+    <div><label>Target price (type Kalshi’s)</label><input id="tgt" type="number" inputmode="decimal" placeholder="auto"></div>
+    <div><div class="lbl">Using target</div><div class="v" id="usedT">--</div></div>
+    <div><div class="lbl">Distance from target</div><div class="v" id="dist">--</div></div>
+    <div><div class="lbl">Gap per minute left</div><div class="v" id="gpm">--</div></div>
+  </div>
+  <canvas id="ch"></canvas>
+  <p class="note">Without a typed target, this uses the first price it saw in the window, so type Kalshi’s target if you opened the page mid-window.</p>
+</div>
+
+<div class="card">
+  <h2>Hold or flip? (position math)</h2>
+  <div class="tog"><button class="up on" id="bUp">Up</button><button class="dn" id="bDn">Down</button></div>
+  <div class="g">
+    <div><label>Contracts</label><input id="n" type="number" inputmode="decimal" placeholder="10"></div>
+    <div><label>Price paid (¢ each)</label><input id="p" type="number" inputmode="decimal" placeholder="54"></div>
+  </div>
+  <div class="g">
+    <div><div class="lbl">Estimated chance it wins</div><div class="v" id="ch1">--</div></div>
+    <div><div class="lbl">Break-even price</div><div class="v" id="be">--</div></div>
+    <div><div class="lbl">If it wins</div><div class="v win" id="w">--</div></div>
+    <div><div class="lbl">If it loses</div><div class="v lose" id="l">--</div></div>
+  </div>
+  <p class="note">The chance is a statistical estimate from how choppy the last ten minutes were. It is not a prediction, and it can be wrong. Kalshi fees aren’t included. Information only, not financial advice.</p>
+</div>
+
+<div class="card">
+  <h2>Settlement tracker</h2>
+  <div class="lbl" id="sTxt">Starts in the final minute</div>
+  <div class="g">
+    <div><div class="lbl">Average so far</div><div class="v" id="sAvg">--</div></div>
+    <div><div class="lbl">Vs target</div><div class="v" id="sVs">--</div></div>
+  </div>
+  <p class="note">Kalshi settles on the average of the final 60 seconds, not the last price. This tracks that average from the prices this page saw. Kalshi’s official index can differ by a few dollars.</p>
+</div>
+
+<div class="card">
+  <h2>Exchanges</h2>
+  <table><tr><td>Coinbase</td><td id="xCb">--</td></tr><tr><td>Kraken</td><td id="xKr">--</td></tr><tr><td class="lbl">Gap between them</td><td id="xGap">--</td></tr></table>
+</div>
+</main>
+
+<script>
+var W=900000,$=function(i){return document.getElementById(i)};
+var px={cb:null,kr:null},samples=[],winTicks=[],winId=null,open=null,side="up";
+function money(n){return "$"+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function sgn(n){return (n>=0?"+":"−")+money(Math.abs(n))}
+function connect(name,url,sub,parse){
+  var ws;
+  function go(){
+    try{ws=new WebSocket(url)}catch(e){setTimeout(go,4000);return}
+    ws.onopen=function(){ws.send(JSON.stringify(sub))};
+    ws.onmessage=function(e){try{var p=parse(JSON.parse(e.data));if(p>0)px[name]=p}catch(x){}};
+    ws.onclose=function(){px[name]=null;setTimeout(go,4000)};
+    ws.onerror=function(){try{ws.close()}catch(x){}};
+  }
+  go();
+}
+connect("cb","wss://ws-feed.exchange.coinbase.com",{type:"subscribe",product_ids:["BTC-USD"],channels:["ticker"]},
+  function(m){return m.type==="ticker"?parseFloat(m.price):0});
+connect("kr","wss://ws.kraken.com/v2",{method:"subscribe",params:{channel:"ticker",symbol:["BTC/USD"]}},
+  function(m){return (m.channel==="ticker"&&m.data&&m.data[0])?parseFloat(m.data[0].last):0});
+
+function comp(){var v=[px.cb,px.kr].filter(function(x){return x>0});return v.length?v.reduce(function(a,b){return a+b})/v.length:null}
+function Phi(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function sigmaPerSec(){
+  if(samples.length<30)return null;
+  var d=[];for(var i=1;i<samples.length;i++)d.push(samples[i][1]-samples[i-1][1]);
+  var m=d.reduce(function(a,b){return a+b},0)/d.length;
+  var v=d.reduce(function(a,b){return a+(b-m)*(b-m)},0)/d.length;
+  return Math.sqrt(v);
+}
+function draw(target){
+  var cv=$("ch"),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;var c=cv.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);
+  if(winTicks.length<2)return;
+  var vals=winTicks.map(function(t){return t[1]}).concat([target]);
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*0.15||1;lo-=pad;hi+=pad;
+  var t0=winId*W,X=function(t){return (t-t0)/W*w},Y=function(p){return h-(p-lo)/(hi-lo)*h};
+  var cs=getComputedStyle(document.documentElement);
+  c.setLineDash([5,4]);c.strokeStyle=cs.getPropertyValue("--mut");c.lineWidth=1;
+  c.beginPath();c.moveTo(0,Y(target));c.lineTo(w,Y(target));c.stroke();c.setLineDash([]);
+  c.strokeStyle=cs.getPropertyValue("--ac");c.lineWidth=2;c.beginPath();
+  winTicks.forEach(function(t,i){i?c.lineTo(X(t[0]),Y(t[1])):c.moveTo(X(t[0]),Y(t[1]))});c.stroke();
+}
+function tick(){
+  var now=Date.now(),id=Math.floor(now/W),left=W-(now%W),c=comp();
+  if(id!==winId){winId=id;open=null;winTicks=[];$("tgt").value=""}
+  if(c){if(open==null)open=c;samples.push([now,c]);if(samples.length>600)samples.shift();winTicks.push([now,c])}
+  var s=Math.ceil(left/1000);
+  $("clock").textContent=Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
+  $("prog").style.width=((W-left)/W*100)+"%";
+  var n=(px.cb>0)+(px.kr>0);
+  $("st").textContent=n?("Live · "+n+" source"+(n>1?"s":"")):"Connecting…";
+  $("xCb").textContent=px.cb?money(px.cb):"--";$("xKr").textContent=px.kr?money(px.kr):"--";
+  $("xGap").textContent=(px.cb&&px.kr)?money(Math.abs(px.cb-px.kr)):"--";
+  if(!c){return}
+  $("now").textContent=money(c);
+  var target=parseFloat($("tgt").value)||open;
+  $("usedT").textContent=money(target);
+  var d=c-target;
+  $("dist").textContent=sgn(d);$("dist").className="v "+(d>=0?"win":"lose");
+  $("gpm").textContent=money(Math.abs(d)/Math.max(left/60000,0.05))+"/min";
+  draw(target);
+  var sg=sigmaPerSec(),pUp=null;
+  if(sg!==null){var sT=Math.max(sg*Math.sqrt(left/1000),0.01);pUp=Phi(d/sT)}
+  var cnt=parseFloat($("n").value),pp=parseFloat($("p").value);
+  if(pUp!==null){var mine=side==="up"?pUp:1-pUp;$("ch1").textContent=Math.round(mine*100)+"%"}else $("ch1").textContent="--";
+  if(cnt>0&&pp>0&&pp<100){
+    var cost=cnt*pp/100;
+    $("w").textContent=sgn(cnt-cost);$("l").textContent=sgn(-cost);$("be").textContent=pp.toFixed(0)+"%";
+  }else{$("w").textContent="--";$("l").textContent="--";$("be").textContent="--"}
+  if(left<=60000){
+    var fm=samples.filter(function(x){return x[0]>=(id+1)*W-60000});
+    var avg=fm.reduce(function(a,b){return a+b[1]},0)/fm.length;
+    $("sTxt").textContent="Final minute · "+fm.length+" of 60 seconds counted";
+    $("sAvg").textContent=money(avg);var dv=avg-target;$("sVs").textContent=sgn(dv);$("sVs").className="v "+(dv>=0?"win":"lose");
+  }else{$("sTxt").textContent="Starts in the final minute";$("sAvg").textContent="--";$("sVs").textContent="--"}
+}
+function setSide(s){side=s;$("bUp").classList.toggle("on",s==="up");$("bDn").classList.toggle("on",s==="dn");try{localStorage.setItem("b15",JSON.stringify({s:s,n:$("n").value,p:$("p").value}))}catch(e){}}
+$("bUp").onclick=function(){setSide("up")};$("bDn").onclick=function(){setSide("dn")};
+["n","p"].forEach(function(i){$(i).addEventListener("input",function(){setSide(side)})});
+try{var sv=JSON.parse(localStorage.getItem("b15")||"null");if(sv){$("n").value=sv.n||"";$("p").value=sv.p||"";side=sv.s||"up";setSide(side)}}catch(e){}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
