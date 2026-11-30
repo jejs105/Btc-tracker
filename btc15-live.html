@@ -24,7 +24,15 @@ h1{font-size:19px;margin:0}
 .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 label{display:block;color:var(--mut);font-size:13px;margin-bottom:3px}
 input{width:100%;box-sizing:border-box;padding:11px;font-size:17px;border-radius:12px;border:1px solid var(--bd);background:var(--in);color:var(--tx)}
-canvas{width:100%;height:170px;display:block;margin-top:6px}
+canvas{width:100%;height:230px;display:block;margin-top:6px}
+body{background:radial-gradient(900px 420px at 50% -80px,rgba(247,147,26,.20),transparent 70%),var(--bg);background-attachment:fixed}
+.card{box-shadow:0 10px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.04)}
+.big{text-shadow:0 0 24px rgba(247,147,26,.5)}
+.px{text-shadow:0 0 16px rgba(247,147,26,.3)}
+#st:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:6px;animation:pl 1.2s infinite}
+@keyframes pl{50%{opacity:.2}}
+.pill{box-shadow:0 0 14px rgba(0,0,0,.25)}
+.pill.up{box-shadow:0 0 16px var(--up)}.pill.dn{box-shadow:0 0 16px var(--dn)}
 .tog{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{padding:12px;font-size:16px;font-weight:600;border-radius:12px;border:2px solid var(--bd);background:var(--in);color:var(--tx)}
 button.on.up{background:var(--up);border-color:var(--up);color:#fff}
@@ -33,6 +41,9 @@ button.on.dn{background:var(--dn);border-color:var(--dn);color:#fff}
 .note{color:var(--mut);font-size:12.5px;margin:8px 0 0}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 0;font-variant-numeric:tabular-nums}td:last-child{text-align:right}
 h2{font-size:15px;margin:0 0 6px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:15px}
+.pill.up{background:var(--up);color:#fff}.pill.dn{background:var(--dn);color:#fff}.pill.no{background:var(--in);color:var(--mut)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px}
 </style>
 </head>
 <body>
@@ -51,7 +62,10 @@ h2{font-size:15px;margin:0 0 6px}
     <div><div class="lbl">Distance from target</div><div class="v" id="dist">--</div></div>
     <div><div class="lbl">Gap per minute left</div><div class="v" id="gpm">--</div></div>
   </div>
+  <div class="sw" style="margin-top:12px"><span class="lbl">Latest BUY / DOWN</span><span class="pill no" id="cross">No cross yet</span></div>
   <canvas id="ch"></canvas>
+  <div class="g"><div><div class="lbl">Projected finish</div><div class="v" id="pj">--</div></div><div><div class="lbl">Likely range</div><div class="v" id="pjR" style="font-size:15px">--</div></div></div>
+  <p class="note">The dashed line carries the last two minutes of trend forward at a third of its strength. The shaded band is normal random wobble: about 2 times in 3, price lands inside it. It’s a projection, not a promise. BUY and DOWN mark when the 9 and 21 moving averages (on 5-second prices) cross, so they lag and can flip often.</p>
   <p class="note">Without a typed target, this uses the first price it saw in the window, so type Kalshi’s target if you opened the page mid-window.</p>
 </div>
 
@@ -69,6 +83,28 @@ h2{font-size:15px;margin:0 0 6px}
     <div><div class="lbl">If it loses</div><div class="v lose" id="l">--</div></div>
   </div>
   <p class="note">The chance is a statistical estimate from how choppy the last ten minutes were. It is not a prediction, and it can be wrong. Kalshi fees aren’t included. Information only, not financial advice.</p>
+</div>
+
+<div class="card">
+  <h2>Signal</h2>
+  <div class="sw"><span class="pill no" id="sPill">No signal</span><span class="v" id="sScore">--</span></div>
+  <p class="note" id="sWhy" style="font-size:15px;color:var(--tx)">Waiting for data…</p>
+  <p class="note">The score is the estimated chance for the favored side (same estimate as above). It’s information, not a recommendation or a promise.</p>
+</div>
+
+<div class="card">
+  <div class="sw"><h2 style="margin:0">Practice bot (no real money)</h2><button id="bot" style="padding:8px 16px">Off</button></div>
+  <div class="g">
+    <div><label>Trade when score ≥</label><input id="minS" type="number" inputmode="decimal" value="70"></div>
+    <div><label>Stake per trade ($)</label><input id="stake" type="number" inputmode="decimal" value="10"></div>
+    <div><label>Assumed price (¢)</label><input id="bp" type="number" inputmode="decimal" value="50"></div>
+    <div><div class="lbl">Status</div><div class="v" id="bStat" style="font-size:14px">Off</div></div>
+    <div><div class="lbl">Record (wins-losses)</div><div class="v" id="bRec">0-0</div></div>
+    <div><div class="lbl">Practice profit</div><div class="v" id="bPnl">$0.00</div></div>
+  </div>
+  <table id="bLog" style="margin-top:8px"></table>
+  <button id="bClr" style="margin-top:10px;padding:8px 14px;font-size:14px">Clear history</button>
+  <p class="note">Practice only. It never touches Kalshi. It runs only while this page is open with the screen on. It buys at the price you set, not real Kalshi prices, so real results would differ, and fees aren’t included. Each trade is judged on the final 60-second average against the target.</p>
 </div>
 
 <div class="card">
@@ -90,6 +126,7 @@ h2{font-size:15px;margin:0 0 6px}
 <script>
 var W=900000,$=function(i){return document.getElementById(i)};
 var px={cb:null,kr:null},samples=[],winTicks=[],winId=null,open=null,side="up";
+var bot={on:false,open:null,trades:[]},startOk=false,botWin=null,wl=null;
 function money(n){return "$"+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
 function sgn(n){return (n>=0?"+":"−")+money(Math.abs(n))}
 function connect(name,url,sub,parse){
@@ -117,23 +154,79 @@ function sigmaPerSec(){
   var v=d.reduce(function(a,b){return a+(b-m)*(b-m)},0)/d.length;
   return Math.sqrt(v);
 }
-function draw(target){
+var crosses=[],emaF=null,emaS=null,lastB=0,prevDiff=null,nb=0;
+function bucketTick(now,c){
+  var b=Math.floor(now/5000);if(b===lastB)return;lastB=b;nb++;
+  emaF=emaF==null?c:c*0.2+emaF*0.8;emaS=emaS==null?c:c*(2/22)+emaS*(1-2/22);
+  var diff=emaF-emaS,last=crosses[crosses.length-1];
+  if(nb>=21&&prevDiff!==null&&(!last||now-last.t>=30000)){
+    if(prevDiff<=0&&diff>0)crosses.push({t:now,k:"BUY",p:c});
+    else if(prevDiff>=0&&diff<0)crosses.push({t:now,k:"DOWN",p:c});
+    if(crosses.length>40)crosses.shift();
+  }
+  prevDiff=diff;
+}
+function draw(target,proj){
   var cv=$("ch"),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
   cv.width=w*dpr;cv.height=h*dpr;var c=cv.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);
   if(winTicks.length<2)return;
   var vals=winTicks.map(function(t){return t[1]}).concat([target]);
-  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*0.15||1;lo-=pad;hi+=pad;
+  if(proj)vals.push(proj.lo,proj.hi,proj.mid);
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*0.14||1;lo-=pad;hi+=pad;
   var t0=winId*W,X=function(t){return (t-t0)/W*w},Y=function(p){return h-(p-lo)/(hi-lo)*h};
   var cs=getComputedStyle(document.documentElement);
-  c.setLineDash([5,4]);c.strokeStyle=cs.getPropertyValue("--mut");c.lineWidth=1;
+  var mut=cs.getPropertyValue("--mut"),ac=cs.getPropertyValue("--ac"),upc=cs.getPropertyValue("--up").trim(),dnc=cs.getPropertyValue("--dn").trim();
+  c.setLineDash([5,4]);c.strokeStyle=mut;c.lineWidth=1;
   c.beginPath();c.moveTo(0,Y(target));c.lineTo(w,Y(target));c.stroke();c.setLineDash([]);
-  c.strokeStyle=cs.getPropertyValue("--ac");c.lineWidth=2;c.beginPath();
+  c.fillStyle=mut;c.font="11px -apple-system,sans-serif";c.textAlign="left";c.textBaseline="bottom";c.fillText("target",4,Y(target)-3);
+  if(proj){
+    var g=c.createLinearGradient(X(proj.t),0,w,0);g.addColorStop(0,"rgba(247,147,26,.30)");g.addColorStop(1,"rgba(247,147,26,.06)");
+    c.fillStyle=g;c.beginPath();c.moveTo(X(proj.t),Y(proj.c));c.lineTo(w,Y(proj.hi));c.lineTo(w,Y(proj.lo));c.closePath();c.fill();
+    c.setLineDash([6,5]);c.strokeStyle=ac;c.lineWidth=2;c.beginPath();c.moveTo(X(proj.t),Y(proj.c));c.lineTo(w,Y(proj.mid));c.stroke();c.setLineDash([]);
+  }
+  c.shadowColor=ac;c.shadowBlur=10;c.strokeStyle=ac;c.lineWidth=2.5;c.lineJoin="round";c.beginPath();
   winTicks.forEach(function(t,i){i?c.lineTo(X(t[0]),Y(t[1])):c.moveTo(X(t[0]),Y(t[1]))});c.stroke();
+  var lt=winTicks[winTicks.length-1];c.fillStyle=ac;c.beginPath();c.arc(X(lt[0]),Y(lt[1]),4.5,0,7);c.fill();c.shadowBlur=0;
+  crosses.forEach(function(k){
+    if(k.t<t0||k.t>=t0+W)return;
+    var x=X(k.t),y=Y(k.p),buy=k.k==="BUY",col=buy?upc:dnc;
+    c.font="bold 11px -apple-system,sans-serif";var tw=c.measureText(k.k).width+14;
+    c.fillStyle=col;c.shadowColor=col;c.shadowBlur=8;c.beginPath();
+    if(buy){c.moveTo(x,y+5);c.lineTo(x-5,y+13);c.lineTo(x+5,y+13)}else{c.moveTo(x,y-5);c.lineTo(x-5,y-13);c.lineTo(x+5,y-13)}
+    c.closePath();c.fill();
+    var bx=Math.min(Math.max(x-tw/2,0),w-tw),by=buy?y+13:y-13-20;by=Math.min(Math.max(by,0),h-20);
+    c.fillRect(bx,by,tw,20);c.shadowBlur=0;
+    c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.fillText(k.k,bx+tw/2,by+10);
+  });
+}
+function saveBot(){try{localStorage.setItem("b15bot",JSON.stringify(bot.trades))}catch(e){}}
+function mom(sec){var i=samples.length-1;if(i<1)return null;var t=Date.now()-sec*1000;for(var j=i;j>=0;j--){if(samples[j][0]<=t)return samples[i][1]-samples[j][1]}return null}
+function wake(){try{if(bot.on&&navigator.wakeLock){navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}else if(wl){wl.release();wl=null}}catch(e){}}
+function renderBot(){
+  var w=0,l=0,p=0;
+  bot.trades.forEach(function(t){if(t.res==="WIN"){w++;p+=t.pnl}else if(t.res==="LOSS"){l++;p+=t.pnl}});
+  $("bRec").textContent=w+"-"+l+(w+l?" ("+Math.round(100*w/(w+l))+"%)":"");
+  $("bPnl").textContent=sgn(p);$("bPnl").className="v "+(p>=0?"win":"lose");
+  $("bLog").innerHTML=bot.trades.slice(0,8).map(function(t){
+    return "<tr><td>"+(t.side==="up"?"Up":"Down")+" · "+t.conf+"% · "+t.res+"</td><td class=\""+(t.pnl>=0?"win":"lose")+"\">"+(t.res==="VOID"?"void":sgn(t.pnl))+"</td></tr>"}).join("");
+}
+function settleBot(){
+  var t=bot.open;if(!t)return;bot.open=null;
+  var end=(winId+1)*W,fm=samples.filter(function(x){return x[0]>=end-60000&&x[0]<end});
+  if(fm.length<30){t.res="VOID";t.pnl=0}
+  else{
+    var avg=fm.reduce(function(a,b){return a+b[1]},0)/fm.length;
+    var won=t.side==="up"?avg>=t.target:avg<t.target;
+    t.res=won?"WIN":"LOSS";
+    var n=t.stake/(t.price/100);t.pnl=won?n-t.stake:-t.stake;
+  }
+  bot.trades.unshift(t);if(bot.trades.length>100)bot.trades.pop();
+  saveBot();
 }
 function tick(){
   var now=Date.now(),id=Math.floor(now/W),left=W-(now%W),c=comp();
-  if(id!==winId){winId=id;open=null;winTicks=[];$("tgt").value=""}
-  if(c){if(open==null)open=c;samples.push([now,c]);if(samples.length>600)samples.shift();winTicks.push([now,c])}
+  if(id!==winId){if(winId!==null)settleBot();winId=id;open=null;winTicks=[];$("tgt").value="";startOk=false}
+  if(c){if(open==null){open=c;startOk=(now-id*W)<8000}samples.push([now,c]);if(samples.length>600)samples.shift();winTicks.push([now,c]);bucketTick(now,c)}
   var s=Math.ceil(left/1000);
   $("clock").textContent=Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
   $("prog").style.width=((W-left)/W*100)+"%";
@@ -148,11 +241,39 @@ function tick(){
   var d=c-target;
   $("dist").textContent=sgn(d);$("dist").className="v "+(d>=0?"win":"lose");
   $("gpm").textContent=money(Math.abs(d)/Math.max(left/60000,0.05))+"/min";
-  draw(target);
-  var sg=sigmaPerSec(),pUp=null;
+  var sg=sigmaPerSec(),pUp=null,proj=null;
+  if(sg!==null){
+    var secs=left/1000,sT0=Math.max(sg*Math.sqrt(secs),0.01),m2=mom(120),dr=m2===null?0:m2/120*secs*0.35;
+    proj={t:now,c:c,mid:c+dr,lo:c+dr-sT0,hi:c+dr+sT0};
+    $("pj").textContent=money(proj.mid);$("pjR").textContent=money(proj.lo)+" to "+money(proj.hi);
+  }else{$("pj").textContent="--";$("pjR").textContent="Collecting data…"}
+  draw(target,proj);
+  var lk=crosses[crosses.length-1];
+  if(lk){var ag=Math.round((now-lk.t)/1000);$("cross").textContent=lk.k+" · "+(ag<90?ag+"s":Math.round(ag/60)+"m")+" ago";$("cross").className="pill "+(lk.k==="BUY"?"up":"dn")}
+  else{$("cross").textContent=nb<21?"Warming up (about 2 min)":"No cross yet";$("cross").className="pill no"}
   if(sg!==null){var sT=Math.max(sg*Math.sqrt(left/1000),0.01);pUp=Phi(d/sT)}
   var cnt=parseFloat($("n").value),pp=parseFloat($("p").value);
   if(pUp!==null){var mine=side==="up"?pUp:1-pUp;$("ch1").textContent=Math.round(mine*100)+"%"}else $("ch1").textContent="--";
+  var tl=Math.ceil(left/1000),clk=Math.floor(tl/60)+":"+("0"+(tl%60)).slice(-2);
+  var s2=null,cf=null,minS=parseFloat($("minS").value)||70,strong=false;
+  if(pUp!==null){
+    s2=pUp>=0.5?"up":"dn";cf=Math.max(pUp,1-pUp);strong=cf*100>=minS;
+    var m1=mom(60),why=(d>=0?"Price is "+money(d)+" above":"Price is "+money(-d)+" below")+" the target with "+clk+" left";
+    if(m1!==null)why+="; the last minute was "+(m1>=0?"up ":"down ")+money(Math.abs(m1));
+    why+=strong?". Odds lean "+(s2==="up"?"Up":"Down")+".":". Too close to call.";
+    if(strong&&m1!==null&&((m1>0)!==(s2==="up")))why+=" Recent momentum points the other way.";
+    $("sPill").textContent=strong?(s2==="up"?"UP":"DOWN"):"No clear signal";
+    $("sPill").className="pill "+(strong?(s2==="up"?"up":"dn"):"no");
+    $("sScore").textContent="Score "+Math.round(cf*100);
+    $("sWhy").textContent=why;
+  }else{$("sWhy").textContent="Collecting price data…";$("sPill").textContent="No signal";$("sPill").className="pill no";$("sScore").textContent="--"}
+  var tOK=parseFloat($("tgt").value)>0||startOk;
+  if(bot.on&&!bot.open&&botWin!==id&&strong&&left>60000&&tOK){
+    bot.open={side:s2,target:target,price:Math.min(99,Math.max(1,parseFloat($("bp").value)||50)),stake:parseFloat($("stake").value)||10,conf:Math.round(cf*100)};
+    botWin=id;
+  }
+  $("bStat").textContent=!bot.on?"Off":bot.open?("In trade: "+(bot.open.side==="up"?"Up":"Down")+" at "+bot.open.price+"¢"):(!tOK?"Needs a target: type Kalshi’s, or open this page before the window starts":(botWin===id?"Done for this window":"Watching for a signal"));
+  renderBot();
   if(cnt>0&&pp>0&&pp<100){
     var cost=cnt*pp/100;
     $("w").textContent=sgn(cnt-cost);$("l").textContent=sgn(-cost);$("be").textContent=pp.toFixed(0)+"%";
@@ -168,6 +289,11 @@ function setSide(s){side=s;$("bUp").classList.toggle("on",s==="up");$("bDn").cla
 $("bUp").onclick=function(){setSide("up")};$("bDn").onclick=function(){setSide("dn")};
 ["n","p"].forEach(function(i){$(i).addEventListener("input",function(){setSide(side)})});
 try{var sv=JSON.parse(localStorage.getItem("b15")||"null");if(sv){$("n").value=sv.n||"";$("p").value=sv.p||"";side=sv.s||"up";setSide(side)}}catch(e){}
+$("bot").onclick=function(){bot.on=!bot.on;$("bot").textContent=bot.on?"On":"Off";$("bot").style.background=bot.on?"var(--up)":"";$("bot").style.color=bot.on?"#fff":"";wake()};
+$("bClr").onclick=function(){bot.trades=[];saveBot();renderBot()};
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")wake()});
+try{bot.trades=JSON.parse(localStorage.getItem("b15bot")||"[]")||[]}catch(e){}
+renderBot();
 tick();setInterval(tick,1000);
 </script>
 </body>
