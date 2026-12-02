@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>BTC 15m Dashboard</title>
+<style>
+:root{--bg:#f3f5f9;--sf:#fff;--tx:#111a2c;--mu:#5a667d;--up:#0e9a62;--dn:#d23f3f;--ac:#3358d4;--ln:#dce1ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1120;--sf:#141d31;--tx:#e9eef8;--mu:#8e9bb5;--up:#34d492;--dn:#ff6f6f;--ac:#7ea3ff;--ln:#25314b;color-scheme:dark}}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+main{max-width:640px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;padding:10px 14px 6px}
+#btc{font-size:36px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#cd{font-size:36px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;text-align:right}
+.sub{font-size:12px;color:var(--mu);margin-top:3px}
+.bar{height:4px;background:var(--ln);margin:6px 0 0}
+.bar i{display:block;height:100%;width:0;background:var(--ac)}
+.st{display:flex;gap:14px;font-size:12px;color:var(--mu);padding:6px 14px}
+.st i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dn);margin-right:5px}
+.st i.on{background:var(--up)}
+#ch{height:clamp(260px,44vh,400px);background:var(--sf);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.leg{display:flex;gap:14px;font-size:11px;color:var(--mu);padding:6px 14px}
+.leg b{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}
+.panel{display:grid;grid-template-columns:128px 1fr;gap:10px;padding:10px 12px}
+.ring{position:relative;background:var(--sf);border:1px solid var(--ln);border-radius:16px;display:flex;align-items:center;justify-content:center;aspect-ratio:1}
+.ring svg{width:100%;height:100%;padding:10px}
+.ring div{position:absolute;text-align:center}
+#rv{font-size:26px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#rl{font-size:12px;color:var(--mu);margin-top:2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:8px 10px;min-width:0}
+.tile span{font-size:11px;color:var(--mu);display:block}
+.tile b{font-size:17px;font-variant-numeric:tabular-nums;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile em{font-style:normal;font-size:11px;color:var(--mu);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u{color:var(--up)}.d{color:var(--dn)}
+.man{display:none;margin:0 12px 6px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px}
+.man p{font-size:12px;color:var(--mu);margin:0 0 8px}
+.man div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input{width:100%;padding:9px 10px;font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px}
+input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.why{font-size:13px;color:var(--mu);padding:0 14px}
+.foot{font-size:11px;color:var(--mu);padding:10px 14px 0}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.dock .s{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.dock .s small{font-size:12px;font-weight:500;color:var(--mu);margin:0 4px}
+#bd{text-align:right}
+#bl{font-size:15px;font-weight:700;text-align:center;padding:8px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--ln);white-space:nowrap}
+</style></head>
+<body><main>
+
+<div class="head">
+<div><div id="btc">–</div><div class="sub">BTC/USD, Coinbase</div></div>
+<div><div id="cd">--:--</div><div class="sub" id="endt" style="text-align:right"></div></div>
+</div>
+<div class="bar"><i id="pg"></i></div>
+<div class="st"><span><i id="s1"></i><span id="t1">BTC feed</span></span><span><i id="s2"></i><span id="t2">Kalshi</span></span></div>
+
+<div id="ch"></div>
+<div class="leg"><span><b style="background:var(--ac)"></b>9 EMA</span><span><b style="background:var(--mu)"></b>21 EMA</span><span>Dashed: strike, 1h high and low</span></div>
+
+<div class="man" id="man"><p>Kalshi blocked the browser here. Type these from the Kalshi app:</p>
+<div><input id="k" inputmode="decimal" placeholder="Strike, e.g. 97,200"><input id="c" inputmode="decimal" placeholder="Up price ¢, e.g. 57"></div></div>
+
+<div class="panel">
+<div class="ring">
+<svg viewBox="0 0 120 120" role="img" aria-label="Odds"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--dn)" stroke-width="12" opacity=".85"/><circle id="arc" cx="60" cy="60" r="46" fill="none" stroke="var(--up)" stroke-width="12" stroke-dasharray="0 289" transform="rotate(-90 60 60)"/></svg>
+<div><div id="rv">–</div><div id="rl">odds</div></div>
+</div>
+<div class="tiles">
+<div class="tile"><span>Strike</span><b id="tk">–</b><em id="tks">price to beat</em></div>
+<div class="tile"><span>Gap</span><b id="tg">–</b><em id="tgs">&nbsp;</em></div>
+<div class="tile"><span>9/21 trend</span><b id="tt">–</b><em>1-minute EMAs</em></div>
+<div class="tile"><span>Kalshi edge</span><b id="te">–</b><em id="tes">vs model, before fees</em></div>
+</div>
+</div>
+<div class="why" id="why"></div>
+<p class="foot">Odds come from price, time left and recent volatility. This is an estimate, not a prediction or financial advice. Trades can and do lose, and Kalshi’s prices already reflect most of this. Kalshi settles on the CF Benchmarks index, which can differ from Coinbase by a few dollars, so odds near the strike are rough.</p>
+</main>
+
+<div class="dock">
+<div class="s u"><small>Up</small><span id="bu">–</span></div>
+<div id="bl">Waiting</div>
+<div class="s d" id="bd"><span id="bdv">–</span><small>Down</small></div>
+</div>
+
+<script>
+function showErr(t){var d=document.getElementById('err');if(!d){d=document.createElement('div');d.id='err';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#d23f3f;color:#fff;font:14px system-ui;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px))';document.body.appendChild(d)}d.textContent=t}
+window.onerror=function(m,s,l){showErr('Page error: '+m+' (line '+l+')')};
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat(String($(id).value).replace(/[,$¢%\s]/g,''));return isFinite(x)?x:NaN};
+const erf=x=>{const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))};
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+const usd=(x,d)=>(x<0?'-$':'$')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let px=NaN,lastTick=0,K=null,cs=[],wait=1000;
+const feedOn=()=>Date.now()-lastTick<8000&&px>0;
+const kOn=()=>K&&Date.now()-K.at<20000;
+
+const lv={};
+const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';$('ch').appendChild(cv);
+let histState='loading',drawAt=0;
+function setLine(key,price,title){if(isFinite(price))lv[key]={p:price,t:title};else delete lv[key]}
+function ema(n){const k=2/(n+1);let e=null;return cs.map(c=>{e=e===null?c.close:c.close*k+e*(1-k);return{time:c.time,value:e}}).slice(n)}
+function refresh(){
+  if(cs.length){const w=cs.slice(-60);setLine('hi',Math.max(...w.map(c=>c.high)),'1h high');setLine('lo',Math.min(...w.map(c=>c.low)),'1h low')}
+  draw();
+}
+function draw(){
+  const box=$('ch').getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=Math.round(box.width),H=Math.round(box.height);
+  if(!W||!H)return;
+  if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const mu=css('--mu'),ln=css('--ln'),up=css('--up'),dn=css('--dn'),ac=css('--ac');
+  g.font='11px system-ui,sans-serif';g.textBaseline='middle';
+  const N=60,vis=cs.slice(-N);
+  if(vis.length<2){g.fillStyle=mu;g.textAlign='center';g.fillText(histState==='loading'?'Loading chart…':histState==='failed'?'History didn’t load. Building the chart live from now.':'Waiting for the first prices…',W/2,H/2);return}
+  const padR=62,padB=20,padT=10,sw=(W-padR-6)/(N+2);
+  let lo=Math.min(...vis.map(c=>c.low)),hi=Math.max(...vis.map(c=>c.high));
+  const kp=lv.k&&lv.k.p;if(kp>0){lo=Math.min(lo,kp);hi=Math.max(hi,kp)}
+  const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+  const Y=v=>padT+(hi-v)/(hi-lo)*(H-padT-padB),X=i=>6+(N-vis.length+i+0.5)*sw;
+  g.strokeStyle=ln;g.fillStyle=mu;g.textAlign='left';g.lineWidth=1;
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);g.beginPath();g.moveTo(0,y);g.lineTo(W-padR,y);g.stroke();g.fillText(v.toLocaleString('en-US',{maximumFractionDigits:0}),W-padR+6,y)}
+  g.textAlign='center';
+  vis.forEach((c,i)=>{if(i%12===0)g.fillText(new Date(c.time*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}),X(i),H-8)});
+  vis.forEach((c,i)=>{const x=X(i),col=c.close>=c.open?up:dn;g.strokeStyle=col;g.fillStyle=col;
+    g.beginPath();g.moveTo(x,Y(c.high));g.lineTo(x,Y(c.low));g.stroke();
+    const y1=Y(Math.max(c.open,c.close)),y2=Y(Math.min(c.open,c.close));g.fillRect(x-sw*0.35,y1,sw*0.7,Math.max(1,y2-y1))});
+  const t0=vis[0].time;
+  [[9,ac],[21,mu]].forEach(([n,col])=>{const pts=ema(n).filter(o=>o.time>=t0);if(pts.length<2)return;
+    const idx=new Map(vis.map((c,i)=>[c.time,i]));g.strokeStyle=col;g.lineWidth=2;g.beginPath();let s=false;
+    pts.forEach(o=>{const i=idx.get(o.time);if(i===undefined)return;const x=X(i),y=Y(o.value);if(s)g.lineTo(x,y);else{g.moveTo(x,y);s=true}});g.stroke()});
+  g.lineWidth=1;g.setLineDash([5,4]);g.textAlign='left';
+  Object.values(lv).forEach(o=>{if(o.p<lo||o.p>hi)return;const y=Y(o.p);g.strokeStyle=mu;g.fillStyle=mu;g.beginPath();g.moveTo(0,y);g.lineTo(W-padR,y);g.stroke();g.fillText(o.t,8,y-7)});
+  g.setLineDash([]);
+  const last=vis[vis.length-1],yl=Y(last.close);g.fillStyle=last.close>=last.open?up:dn;g.fillRect(W-padR,yl-9,padR,18);g.fillStyle='#fff';g.textAlign='center';g.fillText(last.close.toLocaleString('en-US',{maximumFractionDigits:0}),W-padR/2,yl);
+}
+async function loadHistory(){
+  let h=[];
+  try{const r=await fetch('https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60');const a=await r.json();
+    h=a.map(x=>({time:x[0],low:x[1],high:x[2],open:x[3],close:x[4]}))}catch(e){}
+  if(h.length<10){try{const r=await fetch('https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1');const j=await r.json();
+    const key=Object.keys(j.result).find(x=>x!=='last');h=j.result[key].map(x=>({time:x[0],open:+x[1],high:+x[2],low:+x[3],close:+x[4]}))}catch(e){}}
+  if(h.length<10){histState='failed';draw();return}
+  h.sort((p,q)=>p.time-q.time);histState='ok';
+  const live=cs.filter(c=>c.time>h[h.length-1].time);
+  cs=h.concat(live);refresh();
+}
+function onTick(){
+  const b=Math.floor(Date.now()/60000)*60;let l=cs[cs.length-1];
+  if(!l||l.time<b){l={time:b,open:px,high:px,low:px,close:px};cs.push(l);if(cs.length>500)cs.shift()}
+  else{l.high=Math.max(l.high,px);l.low=Math.min(l.low,px);l.close=px}
+  if(Date.now()-drawAt>400){drawAt=Date.now();draw()}
+}
+function connect(){
+  let ws,done=false;
+  const retry=()=>{if(done)return;done=true;try{ws.close()}catch(e){};wait=Math.min(wait*2,15000);setTimeout(connect,wait)};
+  try{ws=new WebSocket('wss://ws-feed.exchange.coinbase.com')}catch(e){setTimeout(connect,15000);return}
+  ws.onopen=()=>{wait=1000;ws.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD'],channels:['ticker']}))};
+  ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.type==='ticker'&&m.price){px=parseFloat(m.price);lastTick=Date.now();onTick()}}catch(e){}};
+  ws.onclose=retry;ws.onerror=retry;
+}
+async function poll(){
+  try{
+    const r=await fetch('https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXBTC15M&status=open&limit=10');
+    if(!r.ok)throw new Error('http');
+    const j=await r.json(),now=Date.now();
+    const m=(j.markets||[]).filter(x=>Date.parse(x.close_time)>now).sort((a,b)=>Date.parse(a.close_time)-Date.parse(b.close_time))[0];
+    if(!m)throw new Error('none');
+    const d=x=>{const n=parseFloat(x);return isFinite(n)?n*100:NaN};
+    K={end:Date.parse(m.close_time),strike:parseFloat(m.floor_strike),yb:d(m.yes_bid_dollars),ya:d(m.yes_ask_dollars),at:Date.now()};
+  }catch(e){}
+}
+function quote(){
+  if(kOn()&&K.ya<100&&K.yb>0&&K.ya>K.yb-1)return{ya:K.ya,yb:K.yb};
+  const c=num('c');return c>=1&&c<=99?{ya:c,yb:c}:null;
+}
+function vol(){
+  const w=cs.slice(-25);if(w.length<8)return 0.07;
+  const r=[];for(let i=1;i<w.length;i++)r.push(Math.log(w[i].close/w[i-1].close));
+  const m=r.reduce((a,b)=>a+b,0)/r.length,sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(r.length-1));
+  return Math.min(0.25,Math.max(0.03,sd*100));
+}
+
+let endKey=0;
+function calc(){
+  const now=Date.now(),live=feedOn();
+  const end=kOn()?K.end:(Math.floor(now/900000)+1)*900000;
+  if(end!==endKey){endKey=end;if(!kOn())$('k').value=''}
+  const left=Math.max(0,(end-now)/1000);
+  $('cd').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(Math.floor(left%60)).padStart(2,'0');
+  $('endt').textContent='ends '+new Date(end).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  $('pg').style.width=Math.min(100,(900-left)/9)+'%';
+  $('s1').className=live?'on':'';$('t1').textContent=live?'BTC live':'BTC offline';
+  $('s2').className=kOn()?'on':'';$('t2').textContent=kOn()?'Kalshi live':'Kalshi manual';
+  $('man').style.display=kOn()?'none':'block';
+  $('btc').textContent=live?usd(px,2):'–';
+  const k=kOn()&&K.strike>0?K.strike:num('k');
+  setLine('k',k,'strike');
+  $('tk').textContent=k>0?usd(k,2):'–';
+  if(!live||!(k>0)){$('bl').textContent='Waiting';$('bl').className='';return}
+  const t=left/60,v=vol(),d=Math.log(px/k)/((v/100)*Math.sqrt(Math.max(t,0.0001)));
+  const pu=left<2?(px>=k?1:0):Phi(d),a=Math.min(99,Math.max(1,Math.round(pu*100)));
+  $('bu').textContent=a+'%';$('bdv').textContent=(100-a)+'%';
+  $('arc').setAttribute('stroke-dasharray',(a/100*289)+' 289');
+  const upLead=a>=50;$('rv').textContent=(upLead?a:100-a)+'%';$('rv').className=upLead?'u':'d';$('rl').textContent=upLead?'Up':'Down';
+  const diff=px-k;$('tg').textContent=(diff>=0?'+':'-')+usd(Math.abs(diff),2).replace('-','');$('tg').className=diff>=0?'u':'d';
+  $('tgs').textContent='vol '+v.toFixed(3)+'%/min';
+  const E9=cs.length>30?ema(9).pop().value:NaN,E21=cs.length>30?ema(21).pop().value:NaN,trend=E9>E21?1:E9<E21?-1:0;
+  $('tt').textContent=trend>0?'Up':trend<0?'Down':'Flat';$('tt').className=trend>0?'u':trend<0?'d':'';
+  const q=quote();let lean='Sit out',cls='',why='Odds and the 9/21 trend don’t agree enough to lean either way.';
+  if(a>=60&&trend>=0){lean='Lean Up';cls='u';why='Price is above the strike with time running down, and the 9 EMA is '+(trend?'above':'level with')+' the 21.'}
+  else if(a<=40&&trend<=0){lean='Lean Down';cls='d';why='Price is below the strike with time running down, and the 9 EMA is '+(trend?'below':'level with')+' the 21.'}
+  if(q){const eu=pu-q.ya/100,ed=(1-pu)-(100-q.yb)/100,e=Math.max(eu,ed);
+    if(e>0.03){$('te').textContent=(eu>=ed?'Up +':'Down +')+Math.round(e*100)+' pts';$('te').className=eu>=ed?'u':'d'}else{$('te').textContent='None';$('te').className=''}}
+  else{$('te').textContent='–';$('te').className=''}
+  $('bl').textContent=lean;$('bl').className=cls;$('why').textContent=why;
+}
+
+loadHistory();connect();window.addEventListener('resize',draw);poll();calc();
+setInterval(calc,1000);setInterval(refresh,3000);setInterval(poll,5000);setInterval(loadHistory,600000);
+</script></body></html>
