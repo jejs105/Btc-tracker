@@ -2,23 +2,28 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BTC 15m Dashboard</title>
+<title>Round Desk · Signals</title>
 <style>
-:root{--bg:#f3f5f9;--sf:#fff;--tx:#111a2c;--mu:#5a667d;--up:#0e9a62;--dn:#d23f3f;--ac:#3358d4;--ln:#dce1ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1120;--sf:#141d31;--tx:#e9eef8;--mu:#8e9bb5;--up:#34d492;--dn:#ff6f6f;--ac:#7ea3ff;--ln:#25314b;color-scheme:dark}}
+:root{--bg:#f3f5f9;--sf:#fff;--tx:#111a2c;--mu:#5a667d;--up:#0e9a62;--dn:#d23f3f;--ac:#3358d4;--am:#b86e00;--ln:#dce1ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1120;--sf:#141d31;--tx:#e9eef8;--mu:#8e9bb5;--up:#34d492;--dn:#ff6f6f;--ac:#7ea3ff;--am:#ffb547;--ln:#25314b;color-scheme:dark}}
 *,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 main{max-width:640px;margin:0 auto}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px 4px}
+.tabs button{background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:7px 4px;font:inherit;text-align:center}
+.tabs button b{display:block;font-size:15px}
+.tabs button span{font-size:12px;font-variant-numeric:tabular-nums;color:var(--mu)}
+.tabs button.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
 .head{display:flex;justify-content:space-between;align-items:flex-end;padding:10px 14px 6px}
-#btc{font-size:36px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-#cd{font-size:36px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;text-align:right}
+#btc,#cd{font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#cd{text-align:right}
 .sub{font-size:12px;color:var(--mu);margin-top:3px}
-.bar{height:4px;background:var(--ln);margin:6px 0 0}
+.bar{height:4px;background:var(--ln)}
 .bar i{display:block;height:100%;width:0;background:var(--ac)}
 .st{display:flex;gap:14px;font-size:12px;color:var(--mu);padding:6px 14px}
 .st i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dn);margin-right:5px}
 .st i.on{background:var(--up)}
-#ch{height:clamp(260px,44vh,400px);background:var(--sf);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+#ch{height:clamp(250px,40vh,380px);background:var(--sf);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
 .leg{display:flex;gap:14px;font-size:11px;color:var(--mu);padding:6px 14px}
 .leg b{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}
 .panel{display:grid;grid-template-columns:128px 1fr;gap:10px;padding:10px 12px}
@@ -32,34 +37,54 @@ main{max-width:640px;margin:0 auto}
 .tile span{font-size:11px;color:var(--mu);display:block}
 .tile b{font-size:17px;font-variant-numeric:tabular-nums;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile em{font-style:normal;font-size:11px;color:var(--mu);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.u{color:var(--up)}.d{color:var(--dn)}
-.man{display:none;margin:0 12px 6px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px}
+.u{color:var(--up)}.d{color:var(--dn)}.a{color:var(--am)}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:14px;margin:0 12px 10px;padding:12px}
+.box h3{margin:0 0 8px;font-size:14px}
+.hl{font-size:15px;font-weight:650;margin-bottom:10px}
+.t2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t2 .tile{background:var(--bg)}
+.lr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:14px;font-variant-numeric:tabular-nums}
+.lr:last-child{border:0}
+.lr span{flex:1;color:var(--mu);min-width:0}
+.lr b{font-weight:650}
+.lr em{font-style:normal;width:74px;text-align:right;font-size:12px}
+.lr.now{background:var(--bg);border-radius:8px;padding:8px;border:0;margin:2px 0}
+.lr.now span{color:var(--tx);font-weight:700}
+.read p{margin:0 0 8px;font-size:14px}
+.read p:last-child{margin:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:9px 4px;font:inherit;font-size:14px}
+.seg button.on{border-color:var(--ac);color:var(--ac);font-weight:700}
+.note{font-size:12px;color:var(--mu);margin:8px 0 0}
+.man{display:none;margin:0 12px 10px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px}
 .man p{font-size:12px;color:var(--mu);margin:0 0 8px}
 .man div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 input{width:100%;padding:9px 10px;font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px}
-input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.why{font-size:13px;color:var(--mu);padding:0 14px}
-.foot{font-size:11px;color:var(--mu);padding:10px 14px 0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.foot{font-size:11px;color:var(--mu);padding:4px 14px 0}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 .dock .s{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 .dock .s small{font-size:12px;font-weight:500;color:var(--mu);margin:0 4px}
 #bd{text-align:right}
-#bl{font-size:15px;font-weight:700;text-align:center;padding:8px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--ln);white-space:nowrap}
+#bl{text-align:center;padding:6px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--ln);white-space:nowrap}
+#bl b{display:block;font-size:15px}
+#bl small{display:block;font-size:11px;color:var(--mu)}
 </style></head>
 <body><main>
 
+<div class="tabs" id="tabs"></div>
 <div class="head">
-<div><div id="btc">–</div><div class="sub">BTC/USD, Coinbase</div></div>
+<div><div id="btc">–</div><div class="sub" id="pair">BTC/USD, Coinbase</div></div>
 <div><div id="cd">--:--</div><div class="sub" id="endt" style="text-align:right"></div></div>
 </div>
 <div class="bar"><i id="pg"></i></div>
-<div class="st"><span><i id="s1"></i><span id="t1">BTC feed</span></span><span><i id="s2"></i><span id="t2">Kalshi</span></span></div>
+<div class="st"><span><i id="s1"></i><span id="t1">Price feed</span></span><span><i id="s2"></i><span id="t2">Kalshi</span></span></div>
 
 <div id="ch"></div>
-<div class="leg"><span><b style="background:var(--ac)"></b>9 EMA</span><span><b style="background:var(--mu)"></b>21 EMA</span><span>Dashed: strike, 1h high and low</span></div>
+<div class="leg"><span><b style="background:var(--ac)"></b>9 EMA</span><span><b style="background:var(--mu)"></b>21 EMA</span><span>Dashed: target, 1h high and low</span></div>
 
 <div class="man" id="man"><p>Kalshi blocked the browser here. Type these from the Kalshi app:</p>
-<div><input id="k" inputmode="decimal" placeholder="Strike, e.g. 97,200"><input id="c" inputmode="decimal" placeholder="Up price ¢, e.g. 57"></div></div>
+<div><input id="k" inputmode="decimal" placeholder="Target (strike)"><input id="c" inputmode="decimal" placeholder="Up price ¢, e.g. 57"></div></div>
 
 <div class="panel">
 <div class="ring">
@@ -67,19 +92,37 @@ input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 <div><div id="rv">–</div><div id="rl">odds</div></div>
 </div>
 <div class="tiles">
-<div class="tile"><span>Strike</span><b id="tk">–</b><em id="tks">price to beat</em></div>
+<div class="tile"><span>Target</span><b id="tk">–</b><em>price to beat</em></div>
 <div class="tile"><span>Gap</span><b id="tg">–</b><em id="tgs">&nbsp;</em></div>
-<div class="tile"><span>9/21 trend</span><b id="tt">–</b><em>1-minute EMAs</em></div>
+<div class="tile"><span>9/21 trend</span><b id="tt">–</b><em>1‑minute EMAs</em></div>
 <div class="tile"><span>Kalshi edge</span><b id="te">–</b><em id="tes">vs model, before fees</em></div>
 </div>
 </div>
-<div class="why" id="why"></div>
-<p class="foot">Odds come from price, time left and recent volatility. This is an estimate, not a prediction or financial advice. Trades can and do lose, and Kalshi’s prices already reflect most of this. Kalshi settles on the CF Benchmarks index, which can differ from Coinbase by a few dollars, so odds near the strike are rough.</p>
+
+<div class="box">
+<div class="hl" id="hl">Waiting for prices</div>
+<div class="t2">
+<div class="tile"><span>Momentum (3m)</span><b id="mm">–</b><em id="mms">1m · 5m</em></div>
+<div class="tile"><span>Volatility</span><b id="vv">–</b><em id="vvs">per minute</em></div>
+<div class="tile"><span>RSI (14)</span><b id="rs">–</b><em id="rss">1‑minute chart</em></div>
+<div class="tile"><span>1h range</span><b id="rg">–</b><em id="rgs">position in range</em></div>
+</div>
+</div>
+
+<div class="box"><h3>Key levels</h3><div id="lvl"><p class="note">Loading levels…</p></div><p class="note">“Stalls” are prices where Bitcoin turned around two or more times in the last two hours.</p></div>
+
+<div class="box read"><h3>Desk read</h3><div id="read"><p class="note">Waiting for prices…</p></div></div>
+
+<div class="box"><h3>Signal mode</h3>
+<div class="seg" id="seg"><button data-m="steady" onclick="setMode('steady')">Steady</button><button data-m="balanced" onclick="setMode('balanced')">Balanced</button><button data-m="active" onclick="setMode('active')">Active</button></div>
+<p class="note" id="mn"></p></div>
+
+<p class="foot">These are signals, not instructions. The page never trades for you. Odds come from price, time left and recent volatility and are an estimate, not a prediction or financial advice. Trades can and do lose, and Kalshi’s prices already reflect most of this. Kalshi settles on the CF Benchmarks index, which can differ from Coinbase by a few dollars, so odds near the target are rough.</p>
 </main>
 
 <div class="dock">
 <div class="s u"><small>Up</small><span id="bu">–</span></div>
-<div id="bl">Waiting</div>
+<div id="bl"><b>Waiting</b><small id="bs">&nbsp;</small></div>
 <div class="s d" id="bd"><span id="bdv">–</span><small>Down</small></div>
 </div>
 
@@ -92,133 +135,224 @@ const $=id=>document.getElementById(id);
 const num=id=>{const x=parseFloat(String($(id).value).replace(/[,$¢%\s]/g,''));return isFinite(x)?x:NaN};
 const erf=x=>{const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))};
 const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
-const usd=(x,d)=>(x<0?'-$':'$')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-let px=NaN,lastTick=0,K=null,cs=[],wait=1000;
-const feedOn=()=>Date.now()-lastTick<8000&&px>0;
-const kOn=()=>K&&Date.now()-K.at<20000;
+const fmt=(x,d)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dp=x=>x<10?4:2;
+const usd=x=>'$'+fmt(x,dp(x));
+const sg=(x,d)=>(x>=0?'+':'-')+fmt(Math.abs(x),d);
 
-const lv={};
+const COINS={BTC:{pid:'BTC-USD',ser:'KXBTC15M',kr:'XBTUSD',step:100,vol:0.07},ETH:{pid:'ETH-USD',ser:'KXETH15M',kr:'ETHUSD',step:10,vol:0.10},SOL:{pid:'SOL-USD',ser:'KXSOL15M',kr:'SOLUSD',step:1,vol:0.14},XRP:{pid:'XRP-USD',ser:'KXXRP15M',kr:'XRPUSD',step:0.01,vol:0.14}};
+const SYMS=Object.keys(COINS),D={};
+SYMS.forEach(s=>D[s]={cs:[],px:NaN,last:0,K:null});
+const MODES={steady:{th:70,note:'Fewer, stronger signals. Needs 70% odds and the 9/21 trend pointing the same way.'},balanced:{th:60,note:'A middle setting. Needs 60% odds and a 9/21 trend that doesn’t disagree.'},active:{th:55,note:'More signals, weaker ones. Leans at 55% odds even if the trend is mixed.'}};
+let cur='BTC',mode='balanced',wait=1000,lv={},hist={},drawAt=0,endKey=0;
+try{const s=JSON.parse(localStorage.getItem('rd3')||'{}');if(COINS[s.cur])cur=s.cur;if(MODES[s.mode])mode=s.mode}catch(e){}
+const save=()=>{try{localStorage.setItem('rd3',JSON.stringify({cur,mode}))}catch(e){}};
+const live=s=>Date.now()-D[s].last<8000&&D[s].px>0;
+const kOn=s=>D[s].K&&Date.now()-D[s].K.at<20000;
+
+/* tabs + modes */
+$('tabs').innerHTML=SYMS.map(s=>'<button id="tb-'+s+'" onclick="pick(\''+s+'\')"><b>'+s+'</b><span id="pc-'+s+'">–</span></button>').join('');
+function pick(s){cur=s;lv={};$('k').value='';$('c').value='';endKey=0;save();paint();refresh();calc();poll()}
+function setMode(m){mode=m;save();paint();calc()}
+function paint(){SYMS.forEach(s=>$('tb-'+s).className=s===cur?'on':'');['steady','balanced','active'].forEach(m=>{const b=document.querySelector('[data-m="'+m+'"]');if(b)b.className=m===mode?'on':''});$('mn').textContent=MODES[mode].note;$('pair').textContent=cur+'/USD, Coinbase'}
+
+/* chart (drawn here, no outside library) */
 const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';$('ch').appendChild(cv);
-let histState='loading',drawAt=0;
-function setLine(key,price,title){if(isFinite(price))lv[key]={p:price,t:title};else delete lv[key]}
-function ema(n){const k=2/(n+1);let e=null;return cs.map(c=>{e=e===null?c.close:c.close*k+e*(1-k);return{time:c.time,value:e}}).slice(n)}
-function refresh(){
-  if(cs.length){const w=cs.slice(-60);setLine('hi',Math.max(...w.map(c=>c.high)),'1h high');setLine('lo',Math.min(...w.map(c=>c.low)),'1h low')}
-  draw();
-}
+function setLine(k,p,t){if(isFinite(p))lv[k]={p,t};else delete lv[k]}
+function ema(cs,n){const k=2/(n+1);let e=null;return cs.map(c=>{e=e===null?c.close:c.close*k+e*(1-k);return{time:c.time,value:e}}).slice(n)}
 function draw(){
-  const box=$('ch').getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=Math.round(box.width),H=Math.round(box.height);
+  const cs=D[cur].cs,box=$('ch').getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=Math.round(box.width),H=Math.round(box.height);
   if(!W||!H)return;
   if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   const mu=css('--mu'),ln=css('--ln'),up=css('--up'),dn=css('--dn'),ac=css('--ac');
   g.font='11px system-ui,sans-serif';g.textBaseline='middle';
   const N=60,vis=cs.slice(-N);
-  if(vis.length<2){g.fillStyle=mu;g.textAlign='center';g.fillText(histState==='loading'?'Loading chart…':histState==='failed'?'History didn’t load. Building the chart live from now.':'Waiting for the first prices…',W/2,H/2);return}
+  if(vis.length<2){g.fillStyle=mu;g.textAlign='center';g.fillText(hist[cur]==='failed'?'History didn’t load. Building the chart live from now.':hist[cur]==='ok'?'Waiting for the first prices…':'Loading chart…',W/2,H/2);return}
   const padR=62,padB=20,padT=10,sw=(W-padR-6)/(N+2);
   let lo=Math.min(...vis.map(c=>c.low)),hi=Math.max(...vis.map(c=>c.high));
-  const kp=lv.k&&lv.k.p;if(kp>0){lo=Math.min(lo,kp);hi=Math.max(hi,kp)}
-  const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+  const kp=lv.k&&lv.k.p;if(kp>0&&Math.abs(kp-vis[vis.length-1].close)/kp<0.02){lo=Math.min(lo,kp);hi=Math.max(hi,kp)}
+  const pad=(hi-lo)*0.08||hi*0.0005;lo-=pad;hi+=pad;
   const Y=v=>padT+(hi-v)/(hi-lo)*(H-padT-padB),X=i=>6+(N-vis.length+i+0.5)*sw;
+  const ax=v=>fmt(v,v>=1000?0:v>=100?1:v>=10?2:4);
   g.strokeStyle=ln;g.fillStyle=mu;g.textAlign='left';g.lineWidth=1;
-  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);g.beginPath();g.moveTo(0,y);g.lineTo(W-padR,y);g.stroke();g.fillText(v.toLocaleString('en-US',{maximumFractionDigits:0}),W-padR+6,y)}
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);g.beginPath();g.moveTo(0,y);g.lineTo(W-padR,y);g.stroke();g.fillText(ax(v),W-padR+6,y)}
   g.textAlign='center';
   vis.forEach((c,i)=>{if(i%12===0)g.fillText(new Date(c.time*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}),X(i),H-8)});
   vis.forEach((c,i)=>{const x=X(i),col=c.close>=c.open?up:dn;g.strokeStyle=col;g.fillStyle=col;
     g.beginPath();g.moveTo(x,Y(c.high));g.lineTo(x,Y(c.low));g.stroke();
     const y1=Y(Math.max(c.open,c.close)),y2=Y(Math.min(c.open,c.close));g.fillRect(x-sw*0.35,y1,sw*0.7,Math.max(1,y2-y1))});
-  const t0=vis[0].time;
-  [[9,ac],[21,mu]].forEach(([n,col])=>{const pts=ema(n).filter(o=>o.time>=t0);if(pts.length<2)return;
-    const idx=new Map(vis.map((c,i)=>[c.time,i]));g.strokeStyle=col;g.lineWidth=2;g.beginPath();let s=false;
+  const t0=vis[0].time,idx=new Map(vis.map((c,i)=>[c.time,i]));
+  [[9,ac],[21,mu]].forEach(([n,col])=>{const pts=ema(cs,n).filter(o=>o.time>=t0);if(pts.length<2)return;
+    g.strokeStyle=col;g.lineWidth=2;g.beginPath();let s=false;
     pts.forEach(o=>{const i=idx.get(o.time);if(i===undefined)return;const x=X(i),y=Y(o.value);if(s)g.lineTo(x,y);else{g.moveTo(x,y);s=true}});g.stroke()});
   g.lineWidth=1;g.setLineDash([5,4]);g.textAlign='left';
   Object.values(lv).forEach(o=>{if(o.p<lo||o.p>hi)return;const y=Y(o.p);g.strokeStyle=mu;g.fillStyle=mu;g.beginPath();g.moveTo(0,y);g.lineTo(W-padR,y);g.stroke();g.fillText(o.t,8,y-7)});
   g.setLineDash([]);
-  const last=vis[vis.length-1],yl=Y(last.close);g.fillStyle=last.close>=last.open?up:dn;g.fillRect(W-padR,yl-9,padR,18);g.fillStyle='#fff';g.textAlign='center';g.fillText(last.close.toLocaleString('en-US',{maximumFractionDigits:0}),W-padR/2,yl);
+  const last=vis[vis.length-1],yl=Y(last.close);g.fillStyle=last.close>=last.open?up:dn;g.fillRect(W-padR,yl-9,padR,18);g.fillStyle='#fff';g.textAlign='center';g.fillText(ax(last.close),W-padR/2,yl);
 }
-async function loadHistory(){
+function refresh(){
+  const cs=D[cur].cs;
+  if(cs.length){const w=cs.slice(-60);setLine('hi',Math.max(...w.map(c=>c.high)),'1h high');setLine('lo',Math.min(...w.map(c=>c.low)),'1h low')}
+  draw();
+}
+
+/* data */
+async function loadHistory(s){
   let h=[];
-  try{const r=await fetch('https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60');const a=await r.json();
-    h=a.map(x=>({time:x[0],low:x[1],high:x[2],open:x[3],close:x[4]}))}catch(e){}
-  if(h.length<10){try{const r=await fetch('https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1');const j=await r.json();
-    const key=Object.keys(j.result).find(x=>x!=='last');h=j.result[key].map(x=>({time:x[0],open:+x[1],high:+x[2],low:+x[3],close:+x[4]}))}catch(e){}}
-  if(h.length<10){histState='failed';draw();return}
-  h.sort((p,q)=>p.time-q.time);histState='ok';
-  const live=cs.filter(c=>c.time>h[h.length-1].time);
-  cs=h.concat(live);refresh();
+  try{const r=await fetch('https://api.exchange.coinbase.com/products/'+COINS[s].pid+'/candles?granularity=60');const a=await r.json();
+    h=a.map(x=>({time:x[0],low:x[1],high:x[2],open:x[3],close:x[4]}))}catch(e){h=[]}
+  if(h.length<10){try{const r=await fetch('https://api.kraken.com/0/public/OHLC?pair='+COINS[s].kr+'&interval=1');const j=await r.json();
+    const key=Object.keys(j.result).find(x=>x!=='last');h=j.result[key].map(x=>({time:x[0],open:+x[1],high:+x[2],low:+x[3],close:+x[4]}))}catch(e){h=[]}}
+  if(h.length<10){hist[s]='failed';if(s===cur)draw();return}
+  h.sort((p,q)=>p.time-q.time);hist[s]='ok';
+  const d=D[s],extra=d.cs.filter(c=>c.time>h[h.length-1].time);d.cs=h.concat(extra);
+  if(s===cur)refresh();
 }
-function onTick(){
-  const b=Math.floor(Date.now()/60000)*60;let l=cs[cs.length-1];
-  if(!l||l.time<b){l={time:b,open:px,high:px,low:px,close:px};cs.push(l);if(cs.length>500)cs.shift()}
-  else{l.high=Math.max(l.high,px);l.low=Math.min(l.low,px);l.close=px}
-  if(Date.now()-drawAt>400){drawAt=Date.now();draw()}
+function onTick(s,p){
+  const d=D[s];d.px=p;d.last=Date.now();
+  const b=Math.floor(Date.now()/60000)*60;let l=d.cs[d.cs.length-1];
+  if(!l||l.time<b){l={time:b,open:p,high:p,low:p,close:p};d.cs.push(l);if(d.cs.length>500)d.cs.shift()}
+  else{l.high=Math.max(l.high,p);l.low=Math.min(l.low,p);l.close=p}
+  if(s===cur&&Date.now()-drawAt>400){drawAt=Date.now();draw()}
 }
 function connect(){
   let ws,done=false;
   const retry=()=>{if(done)return;done=true;try{ws.close()}catch(e){};wait=Math.min(wait*2,15000);setTimeout(connect,wait)};
   try{ws=new WebSocket('wss://ws-feed.exchange.coinbase.com')}catch(e){setTimeout(connect,15000);return}
-  ws.onopen=()=>{wait=1000;ws.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD'],channels:['ticker']}))};
-  ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.type==='ticker'&&m.price){px=parseFloat(m.price);lastTick=Date.now();onTick()}}catch(e){}};
+  ws.onopen=()=>{wait=1000;ws.send(JSON.stringify({type:'subscribe',product_ids:SYMS.map(s=>COINS[s].pid),channels:['ticker']}))};
+  ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.type==='ticker'&&m.price){const s=SYMS.find(x=>COINS[x].pid===m.product_id);if(s)onTick(s,parseFloat(m.price))}}catch(e){}};
   ws.onclose=retry;ws.onerror=retry;
 }
 async function poll(){
+  const s=cur;
   try{
-    const r=await fetch('https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXBTC15M&status=open&limit=10');
+    const r=await fetch('https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker='+COINS[s].ser+'&status=open&limit=10');
     if(!r.ok)throw new Error('http');
     const j=await r.json(),now=Date.now();
     const m=(j.markets||[]).filter(x=>Date.parse(x.close_time)>now).sort((a,b)=>Date.parse(a.close_time)-Date.parse(b.close_time))[0];
     if(!m)throw new Error('none');
     const d=x=>{const n=parseFloat(x);return isFinite(n)?n*100:NaN};
-    K={end:Date.parse(m.close_time),strike:parseFloat(m.floor_strike),yb:d(m.yes_bid_dollars),ya:d(m.yes_ask_dollars),at:Date.now()};
+    D[s].K={end:Date.parse(m.close_time),strike:parseFloat(m.floor_strike),yb:d(m.yes_bid_dollars),ya:d(m.yes_ask_dollars),at:Date.now()};
   }catch(e){}
 }
-function quote(){
-  if(kOn()&&K.ya<100&&K.yb>0&&K.ya>K.yb-1)return{ya:K.ya,yb:K.yb};
-  const c=num('c');return c>=1&&c<=99?{ya:c,yb:c}:null;
-}
-function vol(){
-  const w=cs.slice(-25);if(w.length<8)return 0.07;
-  const r=[];for(let i=1;i<w.length;i++)r.push(Math.log(w[i].close/w[i-1].close));
-  const m=r.reduce((a,b)=>a+b,0)/r.length,sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(r.length-1));
-  return Math.min(0.25,Math.max(0.03,sd*100));
-}
 
-let endKey=0;
+/* indicators */
+function volOf(a){const r=[];for(let i=1;i<a.length;i++)r.push(Math.log(a[i]/a[i-1]));if(r.length<5)return NaN;const m=r.reduce((x,y)=>x+y,0)/r.length;return Math.sqrt(r.reduce((x,y)=>x+(y-m)**2,0)/(r.length-1))*100}
+function rsiOf(c,p){if(c.length<p+1)return NaN;let g=0,l=0;for(let i=c.length-p;i<c.length;i++){const d=c[i]-c[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
+function stalls(cs,P){
+  const w=cs.slice(-120),pts=[];
+  for(let i=2;i<w.length-2;i++){
+    const h=w[i].high,l=w[i].low;
+    if(h>=w[i-1].high&&h>=w[i-2].high&&h>=w[i+1].high&&h>=w[i+2].high)pts.push(h);
+    if(l<=w[i-1].low&&l<=w[i-2].low&&l<=w[i+1].low&&l<=w[i+2].low)pts.push(l);
+  }
+  pts.sort((a,b)=>a-b);const out=[];let grp=[];
+  const flush=()=>{if(grp.length>=2)out.push({p:grp.reduce((a,b)=>a+b,0)/grp.length,n:grp.length});grp=[]};
+  pts.forEach(p=>{if(grp.length&&(p-grp[0])/grp[0]>0.0005)flush();grp.push(p)});flush();
+  return out.sort((a,b)=>Math.abs(a.p-P)-Math.abs(b.p-P)).slice(0,3);
+}
+const cls=x=>x>0?'u':x<0?'d':'';
+
 function calc(){
-  const now=Date.now(),live=feedOn();
-  const end=kOn()?K.end:(Math.floor(now/900000)+1)*900000;
-  if(end!==endKey){endKey=end;if(!kOn())$('k').value=''}
-  const left=Math.max(0,(end-now)/1000);
+  const s=cur,d=D[s],cs=d.cs,now=Date.now(),on=live(s),K=kOn(s)?d.K:null;
+  const end=K?K.end:(Math.floor(now/900000)+1)*900000;
+  if(end!==endKey){endKey=end;if(!K)$('k').value=''}
+  const left=Math.max(0,(end-now)/1000),t=left/60,rs=end/1000-900;
   $('cd').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(Math.floor(left%60)).padStart(2,'0');
   $('endt').textContent='ends '+new Date(end).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
   $('pg').style.width=Math.min(100,(900-left)/9)+'%';
-  $('s1').className=live?'on':'';$('t1').textContent=live?'BTC live':'BTC offline';
-  $('s2').className=kOn()?'on':'';$('t2').textContent=kOn()?'Kalshi live':'Kalshi manual';
-  $('man').style.display=kOn()?'none':'block';
-  $('btc').textContent=live?usd(px,2):'–';
-  const k=kOn()&&K.strike>0?K.strike:num('k');
-  setLine('k',k,'strike');
-  $('tk').textContent=k>0?usd(k,2):'–';
-  if(!live||!(k>0)){$('bl').textContent='Waiting';$('bl').className='';return}
-  const t=left/60,v=vol(),d=Math.log(px/k)/((v/100)*Math.sqrt(Math.max(t,0.0001)));
-  const pu=left<2?(px>=k?1:0):Phi(d),a=Math.min(99,Math.max(1,Math.round(pu*100)));
-  $('bu').textContent=a+'%';$('bdv').textContent=(100-a)+'%';
+  $('s1').className=on?'on':'';$('t1').textContent=on?'Price live':'Price offline';
+  $('s2').className=K?'on':'';$('t2').textContent=K?'Kalshi live':'Kalshi manual';
+  $('man').style.display=K?'none':'block';
+  /* network tabs */
+  SYMS.forEach(x=>{const o=D[x].cs.find(c=>Math.abs(c.time-(Math.floor(now/900000)*900))<1),p=live(x)?D[x].px:NaN,el=$('pc-'+x);
+    if(o&&p>0){const m=(p-o.open)/o.open*100;el.textContent=sg(m,2)+'%';el.className=cls(m)}else{el.textContent='–';el.className=''}});
+  const P=on?d.px:NaN;
+  $('btc').textContent=on?usd(P):'–';
+  const k=K&&K.strike>0?K.strike:num('k');
+  setLine('k',k,'target');
+  $('tk').textContent=k>0?usd(k):'–';
+  const n=cs.length,cl=cs.map(c=>c.close);
+  if(!on||n<10){$('hl').textContent=on?'Loading history…':'Waiting for prices';return}
+  /* indicators */
+  const mom=m=>n>m?(P-cl[n-1-m])/cl[n-1-m]*100:NaN;
+  const m1=mom(1),m3=mom(3),m5=mom(5);
+  let v=volOf(cl.slice(-25));if(!isFinite(v))v=COINS[s].vol;v=Math.min(0.6,Math.max(0.02,v));
+  const vl=volOf(cl.slice(-120)),ratio=isFinite(vl)&&vl>0?v/vl:1,regime=ratio>1.5?'High':ratio<0.7?'Low':'Normal';
+  const rsi=rsiOf(cl,14);
+  const w=cs.slice(-60),h1=Math.max(...w.map(c=>c.high),P),l1=Math.min(...w.map(c=>c.low),P),pos=(P-l1)/(h1-l1||1);
+  const E9=n>30?ema(cs,9).pop().value:NaN,E21=n>30?ema(cs,21).pop().value:NaN,trend=E9>E21?1:E9<E21?-1:0;
+  const prior=cs.filter(c=>c.time>=rs-900&&c.time<rs),pHi=prior.length>=10?Math.max(...prior.map(c=>c.high)):NaN,pLo=prior.length>=10?Math.min(...prior.map(c=>c.low)):NaN;
+  const oc=cs.find(c=>c.time===rs),open=oc?oc.open:NaN;
+  /* odds */
+  let a=50,pu=0.5;
+  if(k>0){const dd=Math.log(P/k)/((v/100)*Math.sqrt(Math.max(t,0.0001)));pu=left<2?(P>=k?1:0):Phi(dd);a=Math.min(99,Math.max(1,Math.round(pu*100)));
+    const diff=P-k;$('tg').textContent=sg(diff,dp(P));$('tg').className=cls(diff);$('tgs').textContent=sg(diff/k*100,3)+'% from target'}
+  else{$('tg').textContent='–';$('tgs').textContent='enter the target'}
+  $('bu').textContent=k>0?a+'%':'–';$('bdv').textContent=k>0?(100-a)+'%':'–';
   $('arc').setAttribute('stroke-dasharray',(a/100*289)+' 289');
-  const upLead=a>=50;$('rv').textContent=(upLead?a:100-a)+'%';$('rv').className=upLead?'u':'d';$('rl').textContent=upLead?'Up':'Down';
-  const diff=px-k;$('tg').textContent=(diff>=0?'+':'-')+usd(Math.abs(diff),2).replace('-','');$('tg').className=diff>=0?'u':'d';
-  $('tgs').textContent='vol '+v.toFixed(3)+'%/min';
-  const E9=cs.length>30?ema(9).pop().value:NaN,E21=cs.length>30?ema(21).pop().value:NaN,trend=E9>E21?1:E9<E21?-1:0;
-  $('tt').textContent=trend>0?'Up':trend<0?'Down':'Flat';$('tt').className=trend>0?'u':trend<0?'d':'';
-  const q=quote();let lean='Sit out',cls='',why='Odds and the 9/21 trend don’t agree enough to lean either way.';
-  if(a>=60&&trend>=0){lean='Lean Up';cls='u';why='Price is above the strike with time running down, and the 9 EMA is '+(trend?'above':'level with')+' the 21.'}
-  else if(a<=40&&trend<=0){lean='Lean Down';cls='d';why='Price is below the strike with time running down, and the 9 EMA is '+(trend?'below':'level with')+' the 21.'}
-  if(q){const eu=pu-q.ya/100,ed=(1-pu)-(100-q.yb)/100,e=Math.max(eu,ed);
-    if(e>0.03){$('te').textContent=(eu>=ed?'Up +':'Down +')+Math.round(e*100)+' pts';$('te').className=eu>=ed?'u':'d'}else{$('te').textContent='None';$('te').className=''}}
+  const upLead=a>=50;$('rv').textContent=k>0?(upLead?a:100-a)+'%':'–';$('rv').className=upLead?'u':'d';$('rl').textContent=k>0?(upLead?'Up':'Down'):'odds';
+  $('tt').textContent=trend>0?'Up':trend<0?'Down':'Flat';$('tt').className=cls(trend);
+  /* kalshi edge */
+  let q=null;
+  if(K&&K.ya<100&&K.yb>0&&K.ya>K.yb-1)q={ya:K.ya,yb:K.yb};else{const c=num('c');if(c>=1&&c<=99)q={ya:c,yb:c}}
+  let edge='';
+  if(q&&k>0){const eu=pu-q.ya/100,ed=(1-pu)-(100-q.yb)/100,e=Math.max(eu,ed);
+    if(e>0.03){$('te').textContent=(eu>=ed?'Up +':'Down +')+Math.round(e*100)+' pts';$('te').className=eu>=ed?'u':'d';edge=(eu>=ed?'Up':'Down')+' looks about '+Math.round(e*100)+' points cheap versus the model, before fees.'}
+    else{$('te').textContent='None';$('te').className='';edge='Kalshi’s asking prices match the model within 3 points, so there is little edge after fees.'}}
   else{$('te').textContent='–';$('te').className=''}
-  $('bl').textContent=lean;$('bl').className=cls;$('why').textContent=why;
+  /* terminal tiles */
+  $('mm').textContent=isFinite(m3)?sg(m3,3)+'%':'–';$('mm').className=cls(m3);
+  $('mms').textContent='1m '+(isFinite(m1)?sg(m1,3):'–')+' · 5m '+(isFinite(m5)?sg(m5,3):'–');
+  $('vv').textContent=fmt(v,3)+'%';$('vvs').textContent=regime+' · per minute';$('vv').className=regime==='High'?'a':'';
+  $('rs').textContent=isFinite(rsi)?fmt(rsi,0):'–';$('rs').className=rsi>70?'d':rsi<30?'u':'';$('rss').textContent=rsi>70?'overbought':rsi<30?'oversold':'neutral';
+  $('rg').textContent=fmt(pos*100,0)+'%';$('rgs').textContent=pos>0.9?'near the 1h high':pos<0.1?'near the 1h low':'of the 1h range';
+  /* headline */
+  const tl=t>=1?Math.floor(t)+':'+String(Math.floor(left%60)).padStart(2,'0'):Math.floor(left)+'s';
+  const near=pos>0.9?' · near the 1h high':pos<0.1?' · near the 1h low':'';
+  $('hl').textContent=cur+' 15M · '+tl+' left'+(k>0?' · most likely '+(a>=50?'UP':'DOWN')+near:' · enter the target for odds');
+  /* key levels */
+  const L=[{l:'1h high',p:h1},{l:'1h low',p:l1}];
+  if(isFinite(pHi))L.push({l:'Last round high',p:pHi},{l:'Last round low',p:pLo});
+  if(isFinite(open))L.push({l:'Round open',p:open});
+  if(k>0)L.push({l:'Target',p:k});
+  const st=COINS[s].step,rnU=Math.ceil(P/st)*st,rnD=Math.floor(P/st)*st;
+  L.push({l:'Round number',p:rnU},{l:'Round number',p:rnD});
+  stalls(cs,P).forEach(z=>L.push({l:'Stalls here ('+z.n+'×)',p:z.p}));
+  const seen=new Set(),U=L.filter(x=>{const key=x.l+x.p.toFixed(4);if(seen.has(key))return false;seen.add(key);return true}).sort((x,y)=>y.p-x.p);
+  const row=x=>'<div class="lr"><span>'+x.l+'</span><b>'+usd(x.p)+'</b><em class="'+(x.p>P?'d':'u')+'">'+sg(x.p-P,dp(P))+'</em></div>';
+  const above=U.filter(x=>x.p>=P),below=U.filter(x=>x.p<P);
+  $('lvl').innerHTML=above.map(row).join('')+'<div class="lr now"><span>Now</span><b>'+usd(P)+'</b><em></em></div>'+below.map(row).join('');
+  /* desk read */
+  const R=[];
+  if(isFinite(pHi)&&P>pHi)R.push('Price broke above its last 15‑minute range. Watching for follow‑through or a snap back.');
+  else if(isFinite(pLo)&&P<pLo)R.push('Price broke below its last 15‑minute range. Watching for follow‑through or a snap back.');
+  if(pos>0.9)R.push('Price is pressing the 1h high. Buyers have stalled near here before.');
+  else if(pos<0.1)R.push('Price is sitting near the 1h low. Sellers have run out of room near here before.');
+  if(m3>0&&trend<0)R.push('Short‑term momentum is up, but the 9/21 trend is still down. Mixed signals.');
+  else if(m3<0&&trend>0)R.push('Short‑term momentum is down, but the 9/21 trend is still up. Mixed signals.');
+  else if(m3>0&&trend>0)R.push('Momentum and the 9/21 trend both point up.');
+  else if(m3<0&&trend<0)R.push('Momentum and the 9/21 trend both point down.');
+  if(regime==='High')R.push('Volatility is high right now, so the odds can flip fast. Size down or skip.');
+  else if(regime==='Low')R.push('The market is quiet, so small moves decide this round.');
+  if(rsi>70)R.push('RSI is overbought on the 1‑minute chart. A pullback is more likely than usual.');
+  else if(rsi<30)R.push('RSI is oversold on the 1‑minute chart. A bounce is more likely than usual.');
+  if(left<90)R.push('Under a minute and a half left. The gap to the target matters most now.');
+  if(edge)R.push(edge);
+  $('read').innerHTML=R.slice(0,4).map(x=>'<p>'+x+'</p>').join('')||'<p class="note">Nothing stands out right now.</p>';
+  /* lean */
+  const th=MODES[mode].th;let lean='Sit out',lc='';
+  const upOK=mode==='active'?true:mode==='steady'?trend>0:trend>=0,dnOK=mode==='active'?true:mode==='steady'?trend<0:trend<=0;
+  if(k>0){if(a>=th&&upOK){lean='Lean Up';lc='u'}else if(a<=100-th&&dnOK){lean='Lean Down';lc='d'}}
+  const str=Math.abs(a-50)*2,sl=!(k>0)?'enter the target':str>=60?'strong signal':str>=30?'moderate signal':'weak signal';
+  $('bl').firstChild.textContent=k>0?lean:'Waiting';$('bl').firstChild.className=lc;$('bs').textContent=sl;
 }
 
-loadHistory();connect();window.addEventListener('resize',draw);poll();calc();
-setInterval(calc,1000);setInterval(refresh,3000);setInterval(poll,5000);setInterval(loadHistory,600000);
+paint();
+$('k').addEventListener('input',calc);$('c').addEventListener('input',calc);
+window.addEventListener('resize',draw);
+SYMS.forEach(loadHistory);connect();poll();calc();
+setInterval(calc,1000);setInterval(refresh,3000);setInterval(poll,5000);setInterval(()=>SYMS.forEach(loadHistory),600000);
 </script></body></html>
