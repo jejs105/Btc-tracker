@@ -81,7 +81,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-off
 <div class="st"><span><i id="s1"></i><span id="t1">Price feed</span></span><span><i id="s2"></i><span id="t2">Kalshi</span></span></div>
 
 <div id="ch"></div>
-<div class="leg"><span><b style="background:var(--ac)"></b>9 EMA</span><span><b style="background:var(--mu)"></b>21 EMA</span><span>Dashed: target, 1h high and low</span></div>
+<div class="leg"><span><b style="background:var(--ac)"></b>9 EMA</span><span><b style="background:var(--mu)"></b>21 EMA</span><span>Arrows: 9/21 crossovers · Dashed: target, 1h high, low</span></div>
 
 <div class="man" id="man"><p>Kalshi blocked the browser here. Type these from the Kalshi app:</p>
 <div><input id="k" inputmode="decimal" placeholder="Target (strike)"><input id="c" inputmode="decimal" placeholder="Up price ¢, e.g. 57"></div></div>
@@ -145,7 +145,7 @@ const COINS={BTC:{pid:'BTC-USD',ser:'KXBTC15M',kr:'XBTUSD',step:100,vol:0.07},ET
 const SYMS=Object.keys(COINS),D={};
 SYMS.forEach(s=>D[s]={cs:[],px:NaN,last:0,K:null});
 const MODES={steady:{th:70,note:'Fewer, stronger signals. Needs 70% odds and the 9/21 trend pointing the same way.'},balanced:{th:60,note:'A middle setting. Needs 60% odds and a 9/21 trend that doesn’t disagree.'},active:{th:55,note:'More signals, weaker ones. Leans at 55% odds even if the trend is mixed.'}};
-let cur='BTC',mode='balanced',wait=1000,lv={},hist={},drawAt=0,endKey=0;
+let cur='BTC',mode='balanced',wait=1000,lv={},hist={},drawAt=0,endKey=0,sig='',lastSig='';
 try{const s=JSON.parse(localStorage.getItem('rd3')||'{}');if(COINS[s.cur])cur=s.cur;if(MODES[s.mode])mode=s.mode}catch(e){}
 const save=()=>{try{localStorage.setItem('rd3',JSON.stringify({cur,mode}))}catch(e){}};
 const live=s=>Date.now()-D[s].last<8000&&D[s].px>0;
@@ -187,10 +187,25 @@ function draw(){
   [[9,ac],[21,mu]].forEach(([n,col])=>{const pts=ema(cs,n).filter(o=>o.time>=t0);if(pts.length<2)return;
     g.strokeStyle=col;g.lineWidth=2;g.beginPath();let s=false;
     pts.forEach(o=>{const i=idx.get(o.time);if(i===undefined)return;const x=X(i),y=Y(o.value);if(s)g.lineTo(x,y);else{g.moveTo(x,y);s=true}});g.stroke()});
+  g.font='11px system-ui,sans-serif';
+  const m9=new Map(ema(cs,9).map(o=>[o.time,o.value])),m21=new Map(ema(cs,21).map(o=>[o.time,o.value]));
+  let state=0;const marks=[];
+  for(let i=0;i<cs.length;i++){const c=cs[i],a=m9.get(c.time),b=m21.get(c.time);if(a===undefined||b===undefined)continue;
+    const thr=c.close*0.00015,df=a-b;let ns=state;if(df>thr)ns=1;else if(df<-thr)ns=-1;
+    if(ns!==state){if(state!==0&&c.time>=t0)marks.push({time:c.time,s:ns});state=ns}}
+  g.font='bold 10px system-ui,sans-serif';g.textAlign='center';
+  marks.forEach(m=>{const i=idx.get(m.time);if(i===undefined)return;const c=vis[i],x=X(i),buy=m.s>0,col=buy?up:dn;
+    const y=buy?Math.min(Y(c.low)+12,H-padB-16):Math.max(Y(c.high)-12,padT+16);g.fillStyle=col;g.beginPath();
+    if(buy){g.moveTo(x,y-7);g.lineTo(x-6,y+4);g.lineTo(x+6,y+4)}else{g.moveTo(x,y+7);g.lineTo(x-6,y-4);g.lineTo(x+6,y-4)}
+    g.closePath();g.fill();g.fillText(buy?'BUY':'SELL',x,buy?y+15:y-15)});
+  g.font='11px system-ui,sans-serif';
+  if(state!==0){const txt=state>0?'BUY side · 9 EMA above 21':'SELL side · 9 EMA below 21',w=g.measureText(txt).width+16,col=state>0?up:dn;
+    g.globalAlpha=.18;g.fillStyle=col;g.fillRect(8,6,w,20);g.globalAlpha=1;g.fillStyle=col;g.textAlign='left';g.fillText(txt,16,16)}
   g.lineWidth=1;g.setLineDash([5,4]);g.textAlign='left';
   Object.values(lv).forEach(o=>{if(o.p<lo||o.p>hi)return;const y=Y(o.p);g.strokeStyle=mu;g.fillStyle=mu;g.beginPath();g.moveTo(0,y);g.lineTo(W-padR,y);g.stroke();g.fillText(o.t,8,y-7)});
   g.setLineDash([]);
   const last=vis[vis.length-1],yl=Y(last.close);g.fillStyle=last.close>=last.open?up:dn;g.fillRect(W-padR,yl-9,padR,18);g.fillStyle='#fff';g.textAlign='center';g.fillText(ax(last.close),W-padR/2,yl);
+  if(sig){const col=sig==='BUY'?up:sig==='SELL'?dn:mu,w=sig.length*9+24;g.font='bold 13px system-ui,sans-serif';g.globalAlpha=0.18;g.fillStyle=col;g.fillRect(8,8,w,26);g.globalAlpha=1;g.strokeStyle=col;g.lineWidth=1;g.strokeRect(8.5,8.5,w,26);g.fillStyle=col;g.textAlign='left';g.fillText(sig,20,22)}
 }
 function refresh(){
   const cs=D[cur].cs;
@@ -275,7 +290,7 @@ function calc(){
   setLine('k',k,'target');
   $('tk').textContent=k>0?usd(k):'–';
   const n=cs.length,cl=cs.map(c=>c.close);
-  if(!on||n<10){$('hl').textContent=on?'Loading history…':'Waiting for prices';return}
+  if(!on||n<10){sig='';$('hl').textContent=on?'Loading history…':'Waiting for prices';return}
   /* indicators */
   const mom=m=>n>m?(P-cl[n-1-m])/cl[n-1-m]*100:NaN;
   const m1=mom(1),m3=mom(3),m5=mom(5);
@@ -347,6 +362,7 @@ function calc(){
   const upOK=mode==='active'?true:mode==='steady'?trend>0:trend>=0,dnOK=mode==='active'?true:mode==='steady'?trend<0:trend<=0;
   if(k>0){if(a>=th&&upOK){lean='Lean Up';lc='u'}else if(a<=100-th&&dnOK){lean='Lean Down';lc='d'}}
   const str=Math.abs(a-50)*2,sl=!(k>0)?'enter the target':str>=60?'strong signal':str>=30?'moderate signal':'weak signal';
+  sig=!(k>0)?'WAIT':lc==='u'?'BUY':lc==='d'?'SELL':'WAIT';if(sig!==lastSig){lastSig=sig;draw()}
   $('bl').firstChild.textContent=k>0?lean:'Waiting';$('bl').firstChild.className=lc;$('bs').textContent=sl;
 }
 
